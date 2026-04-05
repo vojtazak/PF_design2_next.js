@@ -1,0 +1,26 @@
+{
+  "entities": {
+    "Workshop": {
+      "title": "Workshop",
+      "description": "A PlayFight workshop event.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Title of the workshop" },
+        "date": { "type": "string", "description": "Date of the workshop" },
+        "time": { "type": "string", "description": "Time of the workshop" },
+        "location": { "type": "string", "description": "Location of the workshop" },
+        "spots": { "type": "string", "description": "Availability spots" },
+        "type": { "type": "string", "description": "Type/Level of the workshop" },
+        "description": { "type": "string", "description": "Detailed description" },
+        "createdAt": { "type": "timestamp", "description": "When the workshop was created" }
+      },
+      "required": ["title", "date", "time", "location", "spots", "type", "description", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/workshops/{workshopId}": {
+      "schema": { "$ref": "#/entities/Workshop" },
+      "description": "Stores all workshop events."
+    }
+  }
+}

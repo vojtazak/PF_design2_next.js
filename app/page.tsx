@@ -222,41 +222,43 @@ const WhatIsPlayfight = () => {
   );
 };
 
+import { collection, onSnapshot, query, orderBy, getDocFromServer, doc } from 'firebase/firestore';
+
+async function testConnection(db: any) {
+  try {
+    await getDocFromServer(doc(db, 'test', 'connection'));
+  } catch (error) {
+    if(error instanceof Error && error.message.includes('the client is offline')) {
+      console.error("Please check your Firebase configuration. ");
+    }
+  }
+}
+
 const Workshops = () => {
   const [selectedEvent, setSelectedEvent] = useState<any>(null);
   const [isRegistering, setIsRegistering] = useState(false);
-  const events = [
-    {
-      id: 1,
-      title: "Základy PlayFightu: Úvodní workshop",
-      date: "12. Května 2026",
-      time: "10:00 - 18:00",
-      location: "Prostor 8, Praha",
-      spots: "Poslední 3 místa",
-      type: "Pro začátečníky",
-      description: "Tento celodenní workshop je ideální pro ty, kteří se s PlayFightem setkávají poprvé. Naučíme se základní principy bezpečnosti, jak pracovat se svou silou a jak komunikovat své hranice. Čeká vás bezpečné prostředí, kde můžete prozkoumat svou hravost a zranitelnost."
-    },
-    {
-      id: 2,
-      title: "Hranice a Síla: Víkendový intenziv",
-      date: "23.-24. Května 2026",
-      time: "Celý víkend",
-      location: "Centrum Lávka, Brno",
-      spots: "Volno",
-      type: "Pro všechny",
-      description: "Víkendový ponor do hloubky. Budeme zkoumat, kde leží naše hranice, jak je zdravě vyjádřit a jak si stát za svým. Intenzivní práce s tělem, dechem a emocemi v bezpečném kruhu."
-    },
-    {
-      id: 3,
-      title: "PlayFight pro pokročilé: Práce s konfliktem",
-      date: "6. Června 2026",
-      time: "10:00 - 18:00",
-      location: "Prostor 8, Praha",
-      spots: "Volno",
-      type: "Pro pokročilé",
-      description: "Workshop pro ty, kteří již mají s PlayFightem zkušenost. Zaměříme se na vědomý vstup do konfliktu, práci s agresí a transformaci napětí do konstruktivní energie. Podmínkou účasti je absolvování alespoň jednoho úvodního workshopu."
-    }
-  ];
+  const [events, setEvents] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    import('../firebase').then(({ db, handleFirestoreError, OperationType }) => {
+      testConnection(db);
+      const q = query(collection(db, 'workshops'), orderBy('createdAt', 'desc'));
+        const unsubscribe = onSnapshot(q, (snapshot) => {
+          const workshopsData = snapshot.docs.map(doc => ({
+            id: doc.id,
+            ...doc.data()
+          }));
+          setEvents(workshopsData);
+          setLoading(false);
+        }, (error) => {
+          handleFirestoreError(error, OperationType.LIST, 'workshops');
+          setLoading(false);
+        });
+
+        return () => unsubscribe();
+    });
+  }, []);
 
   return (
     <section id="workshopy" className="py-24 md:py-32 px-6 bg-bg-alt border-y border-white/10">
@@ -273,8 +275,13 @@ const Workshops = () => {
           </div>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-6">
-          {events.map((event) => (
+        {loading ? (
+          <div className="text-center py-12 text-white/70">Načítání workshopů...</div>
+        ) : events.length === 0 ? (
+          <div className="text-center py-12 text-white/70">Momentálně nejsou vypsány žádné workshopy.</div>
+        ) : (
+          <div className="grid md:grid-cols-3 gap-6">
+            {events.map((event) => (
             <div key={event.id} className="bg-bg-main rounded-2xl p-8 border border-white/10 flex flex-col h-full hover:border-brand-500 transition-colors">
               <div className="inline-block px-3 py-1 bg-brand-500/10 text-brand-500 text-xs font-medium rounded-full mb-6 w-fit">
                 {event.type}
@@ -307,7 +314,8 @@ const Workshops = () => {
               </div>
             </div>
           ))}
-        </div>
+          </div>
+        )}
       </div>
 
       <AnimatePresence>

@@ -1,0 +1,68 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: workshops
+    // Document ID: auto-generated
+    // Fields:
+    //   - title: string (required, max 100 chars)
+    //   - date: string (required, max 50 chars)
+    //   - time: string (required, max 50 chars)
+    //   - location: string (required, max 100 chars)
+    //   - spots: string (required, max 50 chars)
+    //   - type: string (required, max 50 chars)
+    //   - description: string (required, max 2000 chars)
+    //   - createdAt: timestamp (required)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        request.auth.token.email == "vojta.zaku@gmail.com" && 
+        request.auth.token.email_verified == true;
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function isValidString(field, minLen, maxLen) {
+      return request.resource.data[field] is string &&
+        request.resource.data[field].size() >= minLen &&
+        request.resource.data[field].size() <= maxLen;
+    }
+
+    function isValidWorkshop() {
+      return hasOnlyAllowedFields(['title', 'date', 'time', 'location', 'spots', 'type', 'description', 'createdAt']) &&
+        isValidString('title', 1, 100) &&
+        isValidString('date', 1, 50) &&
+        isValidString('time', 1, 50) &&
+        isValidString('location', 1, 100) &&
+        isValidString('spots', 1, 50) &&
+        isValidString('type', 1, 50) &&
+        isValidString('description', 1, 2000) &&
+        request.resource.data.createdAt is timestamp;
+    }
+
+    match /workshops/{workshopId} {
+      // Anyone can read workshops
+      allow read: if true;
+      
+      // Only admin can create, update, delete
+      allow create: if isAdmin() && isValidWorkshop();
+      allow update: if isAdmin() && isValidWorkshop() && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isAdmin();
+    }
+  }
+}

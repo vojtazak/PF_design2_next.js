@@ -1,0 +1,190 @@
+"use client";
+
+import React, { useState, useEffect } from 'react';
+import { db, auth, googleProvider, handleFirestoreError, OperationType } from '../../firebase';
+import { collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy } from 'firebase/firestore';
+import { signInWithPopup, signOut, onAuthStateChanged } from 'firebase/auth';
+
+export default function AdminPage() {
+  const [user, setUser] = useState<any>(null);
+  const [workshops, setWorkshops] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  
+  // Form state
+  const [title, setTitle] = useState('');
+  const [date, setDate] = useState('');
+  const [time, setTime] = useState('');
+  const [location, setLocation] = useState('');
+  const [spots, setSpots] = useState('');
+  const [type, setType] = useState('');
+  const [description, setDescription] = useState('');
+
+  useEffect(() => {
+    const unsubscribeAuth = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+      if (currentUser && currentUser.email === 'vojta.zaku@gmail.com') {
+        const q = query(collection(db, 'workshops'), orderBy('createdAt', 'desc'));
+        const unsubscribeDb = onSnapshot(q, (snapshot) => {
+          setWorkshops(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+          setLoading(false);
+        }, (error) => {
+          handleFirestoreError(error, OperationType.LIST, 'workshops');
+        });
+        return () => unsubscribeDb();
+      } else {
+        setLoading(false);
+      }
+    });
+    return () => unsubscribeAuth();
+  }, []);
+
+  const handleLogin = async () => {
+    try {
+      await signInWithPopup(auth, googleProvider);
+    } catch (error) {
+      console.error("Login failed:", error);
+    }
+  };
+
+  const handleLogout = async () => {
+    await signOut(auth);
+  };
+
+  const handleAddWorkshop = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await addDoc(collection(db, 'workshops'), {
+        title,
+        date,
+        time,
+        location,
+        spots,
+        type,
+        description,
+        createdAt: new Date()
+      });
+      // Reset form
+      setTitle(''); setDate(''); setTime(''); setLocation(''); setSpots(''); setType(''); setDescription('');
+      alert("Workshop přidán!");
+    } catch (error) {
+      handleFirestoreError(error, OperationType.CREATE, 'workshops');
+    }
+  };
+
+  const handleDeleteWorkshop = async (id: string) => {
+    if (confirm("Opravdu chcete smazat tento workshop?")) {
+      try {
+        await deleteDoc(doc(db, 'workshops', id));
+      } catch (error) {
+        handleFirestoreError(error, OperationType.DELETE, `workshops/${id}`);
+      }
+    }
+  };
+
+  if (loading) return <div className="min-h-screen bg-bg-main text-white flex items-center justify-center">Načítání...</div>;
+
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-bg-main text-white flex flex-col items-center justify-center">
+        <h1 className="text-3xl font-semibold text-brand-500 mb-6">Admin Přihlášení</h1>
+        <button onClick={handleLogin} className="bg-brand-500 text-bg-main px-6 py-3 rounded-xl font-semibold">
+          Přihlásit se přes Google
+        </button>
+      </div>
+    );
+  }
+
+  if (user.email !== 'vojta.zaku@gmail.com') {
+    return (
+      <div className="min-h-screen bg-bg-main text-white flex flex-col items-center justify-center">
+        <h1 className="text-3xl font-semibold text-red-500 mb-6">Přístup odepřen</h1>
+        <p className="mb-6">Nemáte administrátorská práva.</p>
+        <button onClick={handleLogout} className="bg-white/10 px-6 py-3 rounded-xl font-semibold">
+          Odhlásit se
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-bg-main text-white p-8">
+      <div className="max-w-5xl mx-auto">
+        <div className="flex justify-between items-center mb-12">
+          <h1 className="text-3xl font-semibold text-brand-500">Správa Workshopů</h1>
+          <button onClick={handleLogout} className="bg-white/10 px-4 py-2 rounded-lg text-sm hover:bg-white/20 transition-colors">
+            Odhlásit se
+          </button>
+        </div>
+
+        <div className="grid md:grid-cols-2 gap-12">
+          {/* Add Workshop Form */}
+          <div className="bg-bg-alt p-6 rounded-2xl border border-white/10">
+            <h2 className="text-xl font-semibold mb-6">Přidat nový workshop</h2>
+            <form onSubmit={handleAddWorkshop} className="space-y-4">
+              <div>
+                <label className="block text-sm text-white/70 mb-1">Název</label>
+                <input required value={title} onChange={e => setTitle(e.target.value)} className="w-full bg-bg-main border border-white/10 rounded-lg px-4 py-2 text-white" placeholder="např. Základy PlayFightu" />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm text-white/70 mb-1">Datum</label>
+                  <input required value={date} onChange={e => setDate(e.target.value)} className="w-full bg-bg-main border border-white/10 rounded-lg px-4 py-2 text-white" placeholder="např. 12. Května 2026" />
+                </div>
+                <div>
+                  <label className="block text-sm text-white/70 mb-1">Čas</label>
+                  <input required value={time} onChange={e => setTime(e.target.value)} className="w-full bg-bg-main border border-white/10 rounded-lg px-4 py-2 text-white" placeholder="např. 10:00 - 18:00" />
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm text-white/70 mb-1">Místo</label>
+                <input required value={location} onChange={e => setLocation(e.target.value)} className="w-full bg-bg-main border border-white/10 rounded-lg px-4 py-2 text-white" placeholder="např. Prostor 8, Praha" />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm text-white/70 mb-1">Obsazenost</label>
+                  <input required value={spots} onChange={e => setSpots(e.target.value)} className="w-full bg-bg-main border border-white/10 rounded-lg px-4 py-2 text-white" placeholder="např. Poslední 3 místa" />
+                </div>
+                <div>
+                  <label className="block text-sm text-white/70 mb-1">Typ</label>
+                  <input required value={type} onChange={e => setType(e.target.value)} className="w-full bg-bg-main border border-white/10 rounded-lg px-4 py-2 text-white" placeholder="např. Pro začátečníky" />
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm text-white/70 mb-1">Popis</label>
+                <textarea required value={description} onChange={e => setDescription(e.target.value)} rows={4} className="w-full bg-bg-main border border-white/10 rounded-lg px-4 py-2 text-white resize-none" placeholder="Detailní popis workshopu..."></textarea>
+              </div>
+              <button type="submit" className="w-full bg-brand-500 text-bg-main py-3 rounded-xl font-semibold hover:bg-brand-400 transition-colors mt-4">
+                Přidat Workshop
+              </button>
+            </form>
+          </div>
+
+          {/* Existing Workshops */}
+          <div>
+            <h2 className="text-xl font-semibold mb-6">Existující workshopy</h2>
+            <div className="space-y-4">
+              {workshops.length === 0 ? (
+                <p className="text-white/50">Žádné workshopy zatím nebyly přidány.</p>
+              ) : (
+                workshops.map(workshop => (
+                  <div key={workshop.id} className="bg-bg-alt p-4 rounded-xl border border-white/10 flex justify-between items-start">
+                    <div>
+                      <h3 className="font-medium text-brand-500">{workshop.title}</h3>
+                      <p className="text-sm text-white/70">{workshop.date} | {workshop.location}</p>
+                    </div>
+                    <button 
+                      onClick={() => handleDeleteWorkshop(workshop.id)}
+                      className="text-red-400 hover:text-red-300 text-sm px-3 py-1 bg-red-400/10 rounded-lg transition-colors"
+                    >
+                      Smazat
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
