@@ -24,9 +24,12 @@ const Navbar = () => {
   return (
     <nav className="fixed w-full bg-bg-main/90 backdrop-blur-md z-50 border-b border-white/10">
       <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-        <div className="text-2xl font-semibold tracking-tight text-brand-500">
+        <button 
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          className="text-2xl font-semibold tracking-tight text-brand-500 hover:opacity-80 transition-opacity"
+        >
           PlayFight<span className="text-white">.cz</span>
-        </div>
+        </button>
         <div className="hidden md:flex items-center gap-8 text-sm font-medium text-white/90">
           <a href="#o-metode" className="hover:text-brand-500 transition-colors">O metodě</a>
           <a href="#workshopy" className="hover:text-brand-500 transition-colors">Workshopy</a>
@@ -653,9 +656,12 @@ const Footer = () => {
     <footer className="bg-bg-dark text-white/70 py-16 px-6 border-t border-white/10">
       <div className="max-w-7xl mx-auto grid md:grid-cols-4 gap-12">
         <div className="col-span-1 md:col-span-2">
-          <div className="text-2xl font-semibold tracking-tight text-brand-500 mb-6">
+          <button 
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            className="text-2xl font-semibold tracking-tight text-brand-500 mb-6 hover:opacity-80 transition-opacity text-left"
+          >
             PlayFight<span className="text-white">.cz</span>
-          </div>
+          </button>
           <p className="max-w-sm mb-8 text-white/90">
             Vědomá práce s tělem, emocemi a hranicemi. Bezpečný prostor pro vaši sílu i zranitelnost.
           </p>
