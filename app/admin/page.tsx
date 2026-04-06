@@ -81,6 +81,39 @@ export default function AdminPage() {
     }
   };
 
+  const handleSeedWorkshops = async () => {
+    try {
+      const placeholders = [
+        {
+          title: "Základy PlayFightu: Úvodní workshop",
+          date: "12. Května 2026",
+          time: "10:00 - 18:00",
+          location: "Prostor 8, Praha",
+          spots: "Poslední 3 místa",
+          type: "Pro začátečníky",
+          description: "Tento celodenní workshop je ideální pro ty, kteří se s PlayFightem setkávají poprvé. Naučíme se základní principy bezpečnosti, jak pracovat se svou silou a jak komunikovat své hranice. Čeká vás bezpečné prostředí, kde můžete prozkoumat svou hravost a zranitelnost.",
+          createdAt: new Date()
+        },
+        {
+          title: "Hranice a Síla: Víkendový intenziv",
+          date: "23.-24. Května 2026",
+          time: "Celý víkend",
+          location: "Centrum Lávka, Brno",
+          spots: "Volno",
+          type: "Pro všechny",
+          description: "Víkendový ponor do hloubky. Budeme zkoumat, kde leží naše hranice, jak je zdravě vyjádřit a jak si stát za svým. Intenzivní práce s tělem, dechem a emocemi v bezpečném kruhu.",
+          createdAt: new Date()
+        }
+      ];
+      for (const wp of placeholders) {
+        await addDoc(collection(db, 'workshops'), wp);
+      }
+      alert("Ukázkové workshopy byly přidány!");
+    } catch (error) {
+      handleFirestoreError(error, OperationType.CREATE, 'workshops');
+    }
+  };
+
   if (loading) return <div className="min-h-screen bg-bg-main text-white flex items-center justify-center">Načítání...</div>;
 
   if (!user) {
@@ -161,7 +194,15 @@ export default function AdminPage() {
 
           {/* Existing Workshops */}
           <div>
-            <h2 className="text-xl font-semibold mb-6">Existující workshopy</h2>
+            <div className="flex justify-between items-center mb-6">
+              <h2 className="text-xl font-semibold">Existující workshopy</h2>
+              <button 
+                onClick={handleSeedWorkshops}
+                className="bg-brand-500/10 text-brand-500 hover:bg-brand-500/20 px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+              >
+                Přidat ukázkové
+              </button>
+            </div>
             <div className="space-y-4">
               {workshops.length === 0 ? (
                 <p className="text-white/50">Žádné workshopy zatím nebyly přidány.</p>
