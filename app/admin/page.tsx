@@ -135,7 +135,7 @@ export default function AdminPage() {
         <h1 className="text-3xl font-semibold text-brand-500 mb-6">Admin Přihlášení</h1>
         <form onSubmit={handleLogin} className="bg-bg-alt p-8 rounded-2xl border border-white/10 w-full max-w-sm space-y-4">
           <div>
-            <label className="block text-sm text-white/70 mb-1">Uživatelské jméno</label>
+            <label className="block text-sm text-white/70 mb-1">Email / Uživatelské jméno</label>
             <input 
               required 
               type="text"
