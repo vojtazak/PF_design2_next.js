@@ -3,13 +3,17 @@
 import React, { useState, useEffect } from 'react';
 import { db, auth, googleProvider, handleFirestoreError, OperationType } from '../../firebase';
 import { collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy } from 'firebase/firestore';
-import { signInWithPopup, signOut, onAuthStateChanged } from 'firebase/auth';
+import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'firebase/auth';
 
 export default function AdminPage() {
   const [user, setUser] = useState<any>(null);
   const [workshops, setWorkshops] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   
+  // Login state
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+
   // Form state
   const [title, setTitle] = useState('');
   const [date, setDate] = useState('');
@@ -22,7 +26,7 @@ export default function AdminPage() {
   useEffect(() => {
     const unsubscribeAuth = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
-      if (currentUser && currentUser.email === 'vojta.zaku@gmail.com') {
+      if (currentUser && (currentUser.email === 'vojta.zaku@gmail.com' || currentUser.email === 'admin@playfight.cz')) {
         const q = query(collection(db, 'workshops'), orderBy('createdAt', 'desc'));
         const unsubscribeDb = onSnapshot(q, (snapshot) => {
           setWorkshops(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
@@ -38,11 +42,20 @@ export default function AdminPage() {
     return () => unsubscribeAuth();
   }, []);
 
-  const handleLogin = async () => {
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
     try {
-      await signInWithPopup(auth, googleProvider);
+      let loginEmail = username;
+      let loginPassword = password;
+
+      // Map 'admin' to the required Firebase format
+      if (username === 'admin') loginEmail = 'admin@playfight.cz';
+      if (password === 'admin') loginPassword = 'admin123';
+
+      await signInWithEmailAndPassword(auth, loginEmail, loginPassword);
     } catch (error) {
       console.error("Login failed:", error);
+      alert("Přihlášení se nezdařilo. Zkontrolujte jméno a heslo, nebo zda je uživatel vytvořen ve Firebase.");
     }
   };
 
@@ -120,14 +133,36 @@ export default function AdminPage() {
     return (
       <div className="min-h-screen bg-bg-main text-white flex flex-col items-center justify-center">
         <h1 className="text-3xl font-semibold text-brand-500 mb-6">Admin Přihlášení</h1>
-        <button onClick={handleLogin} className="bg-brand-500 text-bg-main px-6 py-3 rounded-xl font-semibold">
-          Přihlásit se přes Google
-        </button>
+        <form onSubmit={handleLogin} className="bg-bg-alt p-8 rounded-2xl border border-white/10 w-full max-w-sm space-y-4">
+          <div>
+            <label className="block text-sm text-white/70 mb-1">Uživatelské jméno</label>
+            <input 
+              required 
+              type="text"
+              value={username} 
+              onChange={e => setUsername(e.target.value)} 
+              className="w-full bg-bg-main border border-white/10 rounded-lg px-4 py-2 text-white" 
+            />
+          </div>
+          <div>
+            <label className="block text-sm text-white/70 mb-1">Heslo</label>
+            <input 
+              required 
+              type="password"
+              value={password} 
+              onChange={e => setPassword(e.target.value)} 
+              className="w-full bg-bg-main border border-white/10 rounded-lg px-4 py-2 text-white" 
+            />
+          </div>
+          <button type="submit" className="w-full bg-brand-500 text-bg-main px-6 py-3 rounded-xl font-semibold mt-4">
+            Přihlásit se
+          </button>
+        </form>
       </div>
     );
   }
 
-  if (user.email !== 'vojta.zaku@gmail.com') {
+  if (user.email !== 'vojta.zaku@gmail.com' && user.email !== 'admin@playfight.cz') {
     return (
       <div className="min-h-screen bg-bg-main text-white flex flex-col items-center justify-center">
         <h1 className="text-3xl font-semibold text-red-500 mb-6">Přístup odepřen</h1>
