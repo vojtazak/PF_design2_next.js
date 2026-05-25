@@ -376,8 +376,10 @@ const Workshops = () => {
                   <span>{event.time}</span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <MapPin size={16} className="text-brand-500" />
-                  <span>{event.location}</span>
+                  <MapPin size={16} className="text-brand-500 shrink-0" />
+                  <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.location || '')}`} target="_blank" rel="noopener noreferrer" className="hover:text-brand-500 hover:underline transition-colors text-left">
+                    {event.location}
+                  </a>
                 </div>
               </div>
 
@@ -437,8 +439,10 @@ const Workshops = () => {
                       <span>{selectedEvent.time}</span>
                     </div>
                     <div className="flex items-center gap-3">
-                      <MapPin size={16} className="text-brand-500" />
-                      <span>{selectedEvent.location}</span>
+                      <MapPin size={16} className="text-brand-500 shrink-0" />
+                      <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(selectedEvent.location || '')}`} target="_blank" rel="noopener noreferrer" className="hover:text-brand-500 hover:underline transition-colors text-left">
+                        {selectedEvent.location}
+                      </a>
                     </div>
                   </div>
 
