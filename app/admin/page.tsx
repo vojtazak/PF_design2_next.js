@@ -22,6 +22,7 @@ export default function AdminPage() {
   const [spots, setSpots] = useState('');
   const [type, setType] = useState('');
   const [description, setDescription] = useState('');
+  const [endDate, setEndDate] = useState('');
 
   useEffect(() => {
     const unsubscribeAuth = onAuthStateChanged(auth, (currentUser) => {
@@ -74,10 +75,11 @@ export default function AdminPage() {
         spots,
         type,
         description,
+        endDate,
         createdAt: new Date()
       });
       // Reset form
-      setTitle(''); setDate(''); setTime(''); setLocation(''); setSpots(''); setType(''); setDescription('');
+      setTitle(''); setDate(''); setTime(''); setLocation(''); setSpots(''); setType(''); setDescription(''); setEndDate('');
       alert("Workshop přidán!");
     } catch (error) {
       handleFirestoreError(error, OperationType.CREATE, 'workshops');
@@ -96,6 +98,14 @@ export default function AdminPage() {
 
   const handleSeedWorkshops = async () => {
     try {
+      const futureDate = new Date();
+      futureDate.setFullYear(futureDate.getFullYear() + 1); // 1 year in the future
+      const futureIso = futureDate.toISOString().split('T')[0];
+
+      const pastDate = new Date();
+      pastDate.setFullYear(pastDate.getFullYear() - 1); // 1 year in the past
+      const pastIso = pastDate.toISOString().split('T')[0];
+
       const placeholders = [
         {
           title: "Základy PlayFightu: Úvodní workshop",
@@ -105,16 +115,18 @@ export default function AdminPage() {
           spots: "Poslední 3 místa",
           type: "Pro začátečníky",
           description: "Tento celodenní workshop je ideální pro ty, kteří se s PlayFightem setkávají poprvé. Naučíme se základní principy bezpečnosti, jak pracovat se svou silou a jak komunikovat své hranice. Čeká vás bezpečné prostředí, kde můžete prozkoumat svou hravost a zranitelnost.",
+          endDate: futureIso,
           createdAt: new Date()
         },
         {
-          title: "Hranice a Síla: Víkendový intenziv",
-          date: "23.-24. Května 2026",
+          title: "Hranice a Síla: Ukázka proběhlého",
+          date: "1. Ledna 2024",
           time: "Celý víkend",
           location: "Centrum Lávka, Brno",
-          spots: "Volno",
+          spots: "Proběhlo",
           type: "Pro všechny",
-          description: "Víkendový ponor do hloubky. Budeme zkoumat, kde leží naše hranice, jak je zdravě vyjádřit a jak si stát za svým. Intenzivní práce s tělem, dechem a emocemi v bezpečném kruhu.",
+          description: "Ukázka workshopu, který již proběhl a je archivován.",
+          endDate: pastIso,
           createdAt: new Date()
         }
       ];
@@ -201,6 +213,10 @@ export default function AdminPage() {
                 <div>
                   <label className="block text-sm text-white/70 mb-1">Čas</label>
                   <input required value={time} onChange={e => setTime(e.target.value)} className="w-full bg-bg-main border border-white/10 rounded-lg px-4 py-2 text-white" placeholder="např. 10:00 - 18:00" />
+                </div>
+                <div className="col-span-2">
+                  <label className="block text-sm text-white/70 mb-1">Systémové datum konce (pro zařazení do proběhlých)</label>
+                  <input required type="date" value={endDate} onChange={e => setEndDate(e.target.value)} className="w-full bg-bg-main border border-white/10 rounded-lg px-4 py-2 text-white" />
                 </div>
               </div>
               <div>

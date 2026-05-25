@@ -16,7 +16,9 @@ import {
   Clock,
   Briefcase,
   Mail,
-  Quote
+  Quote,
+  Mic,
+  PlayCircle
 } from 'lucide-react';
 
 const Navbar = () => {
@@ -33,6 +35,7 @@ const Navbar = () => {
         <div className="hidden md:flex items-center gap-8 text-sm font-medium text-white/90">
           <a href="#o-metode" className="hover:text-brand-500 transition-colors">O metodě</a>
           <a href="#workshopy" className="hover:text-brand-500 transition-colors">Workshopy</a>
+          <a href="#galerie" className="hover:text-brand-500 transition-colors">Galerie</a>
           <a href="#pro-firmy" className="hover:text-brand-500 transition-colors">Pro organizace</a>
           <a href="#tym" className="hover:text-brand-500 transition-colors">Tým</a>
           <a href="#workshopy" className="bg-brand-500 text-bg-main px-5 py-2.5 rounded-full hover:bg-brand-400 transition-colors font-semibold">
@@ -53,6 +56,7 @@ const Navbar = () => {
           >
             <a href="#o-metode" onClick={() => setIsOpen(false)} className="text-white/90 font-medium py-2">O metodě</a>
             <a href="#workshopy" onClick={() => setIsOpen(false)} className="text-white/90 font-medium py-2">Workshopy</a>
+            <a href="#galerie" onClick={() => setIsOpen(false)} className="text-white/90 font-medium py-2">Galerie</a>
             <a href="#pro-firmy" onClick={() => setIsOpen(false)} className="text-white/90 font-medium py-2">Pro organizace</a>
             <a href="#tym" onClick={() => setIsOpen(false)} className="text-white/90 font-medium py-2">Tým</a>
           </motion.div>
@@ -64,6 +68,8 @@ const Navbar = () => {
 
 const Hero = () => {
   const [currentImage, setCurrentImage] = useState(0);
+  const [isMediaOpen, setIsMediaOpen] = useState(false);
+
   const images = [
     "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&q=80&w=2000",
     "https://images.unsplash.com/photo-1517438476312-10d79c077509?auto=format&fit=crop&q=80&w=2000",
@@ -125,11 +131,71 @@ const Hero = () => {
           <a href="#workshopy" className="w-full sm:w-auto bg-brand-500 text-bg-main px-8 py-4 rounded-full font-semibold hover:bg-brand-400 transition-colors flex items-center justify-center gap-2">
             Najít workshop <ArrowRight size={18} />
           </a>
+          <button 
+            onClick={() => setIsMediaOpen(true)}
+            className="w-full sm:w-auto bg-white/5 text-white border border-white/20 px-8 py-4 rounded-full font-semibold hover:bg-white/10 transition-colors flex items-center justify-center gap-2"
+          >
+            <Mic size={18} /> Média a Podcast
+          </button>
           <a href="#o-metode" className="w-full sm:w-auto bg-transparent text-brand-500 border border-brand-500 px-8 py-4 rounded-full font-semibold hover:bg-brand-500/10 transition-colors flex items-center justify-center">
             Jak to probíhá?
           </a>
         </motion.div>
       </div>
+
+      <AnimatePresence>
+        {isMediaOpen && (
+          <div 
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-bg-main/95 backdrop-blur-sm"
+            onClick={() => setIsMediaOpen(false)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              onClick={(e) => e.stopPropagation()}
+              className="bg-bg-alt border border-white/10 p-8 rounded-2xl max-w-lg w-full relative"
+            >
+              <button 
+                onClick={() => setIsMediaOpen(false)}
+                className="absolute top-6 right-6 text-white/50 hover:text-white transition-colors"
+              >
+                <X size={24} />
+              </button>
+              <h3 className="text-2xl font-bold mb-6 text-brand-500 tracking-tight">O PlayFightu v médiích</h3>
+              <div className="space-y-4">
+                <a href="https://open.spotify.com" target="_blank" rel="noreferrer" className="flex items-center gap-4 p-4 rounded-xl border border-white/10 bg-bg-main hover:border-brand-500/50 transition-colors group">
+                  <div className="w-12 h-12 bg-white/5 rounded-full flex items-center justify-center text-brand-500 group-hover:bg-brand-500/10 transition-colors shrink-0">
+                     <Mic size={24} />
+                  </div>
+                  <div className="text-left">
+                     <div className="font-semibold text-white group-hover:text-brand-500 transition-colors">Radio Wave: Fenomén PlayFight</div>
+                     <div className="text-sm text-white/70 mt-1">Rozhovor o vědomém kontaktu a hranicích, pořad Balanc (45 min)</div>
+                  </div>
+                </a>
+                <a href="https://open.spotify.com" target="_blank" rel="noreferrer" className="flex items-center gap-4 p-4 rounded-xl border border-white/10 bg-bg-main hover:border-brand-500/50 transition-colors group">
+                  <div className="w-12 h-12 bg-white/5 rounded-full flex items-center justify-center text-brand-500 group-hover:bg-brand-500/10 transition-colors shrink-0">
+                     <PlayCircle size={24} />
+                  </div>
+                  <div className="text-left">
+                     <div className="font-semibold text-white group-hover:text-brand-500 transition-colors">Podcast Život a Růst</div>
+                     <div className="text-sm text-white/70 mt-1">Proč potřebujeme občas projevit vztek? A jak na to bezpečně.</div>
+                  </div>
+                </a>
+                <a href="#" className="flex items-center gap-4 p-4 rounded-xl border border-white/10 bg-bg-main hover:border-brand-500/50 transition-colors group">
+                  <div className="w-12 h-12 bg-white/5 rounded-full flex items-center justify-center text-brand-500 group-hover:bg-brand-500/10 transition-colors shrink-0">
+                     <Quote size={24} />
+                  </div>
+                  <div className="text-left">
+                     <div className="font-semibold text-white group-hover:text-brand-500 transition-colors">Článek v časopise Respekt</div>
+                     <div className="text-sm text-white/70 mt-1">Moderní formy terapie pohybem: Hravý zápas pomáhá manažerům i umělcům k vyhoření.</div>
+                  </div>
+                </a>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </section>
   );
 };
@@ -242,6 +308,7 @@ const Workshops = () => {
   const [isRegistering, setIsRegistering] = useState(false);
   const [events, setEvents] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [showPast, setShowPast] = useState(false);
 
   useEffect(() => {
     import('../firebase').then(({ db, handleFirestoreError, OperationType }) => {
@@ -263,28 +330,36 @@ const Workshops = () => {
     });
   }, []);
 
+  const today = new Date().toISOString().split('T')[0];
+  const upcomingEvents = events.filter(e => !e.endDate || e.endDate >= today);
+  const pastEvents = events.filter(e => e.endDate && e.endDate < today);
+  const displayEvents = showPast ? pastEvents : upcomingEvents;
+
   return (
     <section id="workshopy" className="py-24 md:py-32 px-6 bg-bg-alt border-y border-white/10">
       <div className="max-w-7xl mx-auto">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
+        <div className="mb-16">
           <div className="max-w-2xl">
             <h2 className="text-3xl md:text-4xl font-semibold tracking-tight mb-4 text-brand-500">
-              Nejbližší workshopy
+              {showPast ? "Proběhlé workshopy" : "Nejbližší workshopy"}
             </h2>
             <p className="text-white text-lg">
-              Vyberte si termín a přijďte si PlayFight zažít na vlastní kůži. 
-              Předchozí zkušenosti nejsou potřeba.
+              {showPast 
+                ? "Podívejte se na workshopy, které již proběhly."
+                : "Vyberte si termín a přijďte si PlayFight zažít na vlastní kůži. Předchozí zkušenosti nejsou potřeba."}
             </p>
           </div>
         </div>
 
         {loading ? (
           <div className="text-center py-12 text-white/70">Načítání workshopů...</div>
-        ) : events.length === 0 ? (
-          <div className="text-center py-12 text-white/70">Momentálně nejsou vypsány žádné workshopy.</div>
+        ) : displayEvents.length === 0 ? (
+          <div className="text-center py-12 text-white/70">
+            {showPast ? "Zatím nejsou k dispozici žádné proběhlé workshopy." : "Momentálně nejsou vypsány žádné workshopy."}
+          </div>
         ) : (
           <div className="grid md:grid-cols-3 gap-6">
-            {events.map((event) => (
+            {displayEvents.map((event) => (
             <div key={event.id} className="bg-bg-main rounded-2xl p-8 border border-white/10 flex flex-col h-full hover:border-brand-500 transition-colors">
               <div className="inline-block px-3 py-1 bg-brand-500/10 text-brand-500 text-xs font-medium rounded-full mb-6 w-fit">
                 {event.type}
@@ -319,6 +394,15 @@ const Workshops = () => {
           ))}
           </div>
         )}
+
+        <div className="mt-12 flex justify-center">
+          <button 
+            onClick={() => setShowPast(!showPast)}
+            className="border border-white/20 text-white hover:bg-white/5 px-8 py-3 rounded-full transition-colors font-medium whitespace-nowrap"
+          >
+            {showPast ? "Zobrazit aktuální workshopy" : "Zobrazit proběhlé workshopy"}
+          </button>
+        </div>
       </div>
 
       <AnimatePresence>
@@ -396,6 +480,81 @@ const Workshops = () => {
                 </>
               )}
             </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+    </section>
+  );
+};
+
+const Gallery = () => {
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+
+  const galleryImages = [
+    { id: 1, src: "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&q=80&w=800", alt: "PlayFight moment 1" },
+    { id: 2, src: "https://images.unsplash.com/photo-1517438476312-10d79c077509?auto=format&fit=crop&q=80&w=800", alt: "PlayFight moment 2" },
+    { id: 3, src: "https://images.unsplash.com/photo-1528715471531-08402cb4f68c?auto=format&fit=crop&q=80&w=800", alt: "PlayFight moment 3" },
+    { id: 4, src: "https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?auto=format&fit=crop&q=80&w=800", alt: "PlayFight moment 4" },
+    { id: 5, src: "https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&q=80&w=800", alt: "PlayFight moment 5" },
+    { id: 6, src: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&q=80&w=800", alt: "PlayFight moment 6" },
+  ];
+
+  return (
+    <section id="galerie" className="py-24 md:py-32 px-6">
+      <div className="max-w-7xl mx-auto">
+        <div className="text-center mb-16">
+          <h2 className="text-3xl md:text-4xl font-semibold tracking-tight mb-4 text-brand-500">
+            Ohlédnutí za minulými workshopy
+          </h2>
+          <p className="text-white/70 max-w-2xl mx-auto text-lg">
+            Prohlédněte si momenty z našich setkání. Atmosféra, emoce, kontakt a bezpečí.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
+          {galleryImages.map((img) => (
+            <motion.div
+              key={img.id}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              className="aspect-[4/3] rounded-2xl overflow-hidden cursor-pointer relative group border border-white/10"
+              onClick={() => setSelectedImage(img.src)}
+            >
+              <img
+                src={img.src}
+                alt={img.alt}
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover grayscale opacity-80 group-hover:grayscale-0 transition-all duration-500 group-hover:scale-110"
+              />
+              <div className="absolute inset-0 bg-brand-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+            </motion.div>
+          ))}
+        </div>
+      </div>
+
+      <AnimatePresence>
+        {selectedImage && (
+          <div 
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-bg-main/95 backdrop-blur-sm"
+            onClick={() => setSelectedImage(null)}
+          >
+            <button 
+              onClick={() => setSelectedImage(null)}
+              className="absolute top-6 right-6 text-white/50 hover:text-white bg-bg-alt p-2 rounded-full cursor-pointer z-50 transition-colors border border-white/10"
+            >
+              <X size={24} />
+            </button>
+            <motion.img
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              transition={{ type: "spring", damping: 25, stiffness: 300 }}
+              src={selectedImage}
+              alt="Detail fotografie"
+              referrerPolicy="no-referrer"
+              className="max-w-full max-h-[90vh] rounded-xl shadow-2xl object-contain cursor-default border border-white/10"
+              onClick={(e) => e.stopPropagation()}
+            />
           </div>
         )}
       </AnimatePresence>
@@ -674,6 +833,7 @@ const Footer = () => {
           <ul className="space-y-4">
             <li><a href="#o-metode" className="hover:text-brand-500 transition-colors">O metodě</a></li>
             <li><a href="#workshopy" className="hover:text-brand-500 transition-colors">Workshopy</a></li>
+            <li><a href="#galerie" className="hover:text-brand-500 transition-colors">Galerie</a></li>
             <li><a href="#pro-firmy" className="hover:text-brand-500 transition-colors">Pro organizace</a></li>
             <li><a href="#tym" className="hover:text-brand-500 transition-colors">Náš tým</a></li>
           </ul>
@@ -708,6 +868,7 @@ export default function App() {
         <Stats />
         <WhatIsPlayfight />
         <Workshops />
+        <Gallery />
         <ForOrganizations />
         <Testimonials />
         <Team />
