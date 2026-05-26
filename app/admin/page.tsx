@@ -246,7 +246,7 @@ export default function AdminPage() {
           {/* Existing Workshops */}
           <div>
             <div className="flex justify-between items-center mb-6">
-              <h2 className="text-xl font-semibold">Existující workshopy</h2>
+              <h2 className="text-xl font-semibold">Nadcházející workshopy</h2>
               <button 
                 onClick={handleSeedWorkshops}
                 className="bg-brand-500/10 text-brand-500 hover:bg-brand-500/20 px-4 py-2 rounded-lg text-sm font-medium transition-colors"
@@ -254,12 +254,38 @@ export default function AdminPage() {
                 Přidat ukázkové
               </button>
             </div>
-            <div className="space-y-4">
-              {workshops.length === 0 ? (
-                <p className="text-white/50">Žádné workshopy zatím nebyly přidány.</p>
+            
+            <div className="space-y-4 mb-12">
+              {workshops.filter(w => !w.endDate || w.endDate >= new Date().toISOString().split('T')[0]).length === 0 ? (
+                <p className="text-white/50">Žádné nadcházející workshopy.</p>
               ) : (
-                workshops.map(workshop => (
+                workshops.filter(w => !w.endDate || w.endDate >= new Date().toISOString().split('T')[0]).map(workshop => (
                   <div key={workshop.id} className="bg-bg-alt p-4 rounded-xl border border-white/10 flex justify-between items-start">
+                    <div>
+                      <h3 className="font-medium text-brand-500">{workshop.title}</h3>
+                      <p className="text-sm text-white/70">{workshop.date} | {workshop.location}</p>
+                    </div>
+                    <button 
+                      onClick={() => handleDeleteWorkshop(workshop.id)}
+                      className="text-red-400 hover:text-red-300 text-sm px-3 py-1 bg-red-400/10 rounded-lg transition-colors"
+                    >
+                      Smazat
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+
+            <div className="flex justify-between items-center mb-6">
+              <h2 className="text-xl font-semibold">Proběhlé workshopy (Archiv)</h2>
+            </div>
+            
+            <div className="space-y-4">
+              {workshops.filter(w => w.endDate && w.endDate < new Date().toISOString().split('T')[0]).length === 0 ? (
+                <p className="text-white/50">Žádné proběhlé workshopy.</p>
+              ) : (
+                workshops.filter(w => w.endDate && w.endDate < new Date().toISOString().split('T')[0]).map(workshop => (
+                  <div key={workshop.id} className="bg-bg-alt p-4 rounded-xl border border-white/10 opacity-70 flex justify-between items-start">
                     <div>
                       <h3 className="font-medium text-brand-500">{workshop.title}</h3>
                       <p className="text-sm text-white/70">{workshop.date} | {workshop.location}</p>
