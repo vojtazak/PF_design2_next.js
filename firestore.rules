@@ -47,7 +47,7 @@ service cloud.firestore {
     }
 
     function isValidWorkshop() {
-      return hasOnlyAllowedFields(['title', 'date', 'time', 'location', 'spots', 'type', 'description', 'createdAt', 'endDate']) &&
+      return hasOnlyAllowedFields(['title', 'date', 'time', 'location', 'spots', 'type', 'description', 'createdAt', 'endDate', 'organizerEmail']) &&
         isValidString('title', 1, 100) &&
         isValidString('date', 1, 50) &&
         isValidString('time', 1, 50) &&
@@ -57,6 +57,9 @@ service cloud.firestore {
         isValidString('description', 1, 2000) &&
         (
           !("endDate" in request.resource.data) || isValidString('endDate', 0, 50)
+        ) &&
+        (
+          !("organizerEmail" in request.resource.data) || isValidString('organizerEmail', 0, 150)
         ) &&
         request.resource.data.createdAt is timestamp;
     }

@@ -76,6 +76,7 @@ export default function AdminPage() {
         type,
         description,
         endDate,
+        organizerEmail: user?.email || '',
         createdAt: new Date()
       });
       // Reset form
