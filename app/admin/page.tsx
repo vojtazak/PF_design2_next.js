@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { db, auth, googleProvider, handleFirestoreError, OperationType } from '../../firebase';
-import { collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy } from 'firebase/firestore';
+import { collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy } from 'firebase/firestore';
 import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'firebase/auth';
 
 export default function AdminPage() {
@@ -25,6 +25,7 @@ export default function AdminPage() {
   const [description, setDescription] = useState('');
   const [endDate, setEndDate] = useState('');
   const [templateName, setTemplateName] = useState('');
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   useEffect(() => {
     const unsubscribeAuth = onAuthStateChanged(auth, (currentUser) => {
@@ -77,10 +78,10 @@ export default function AdminPage() {
     await signOut(auth);
   };
 
-  const handleAddWorkshop = async (e: React.FormEvent) => {
+  const handleSubmitWorkshop = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await addDoc(collection(db, 'workshops'), {
+      const workshopData = {
         title,
         date,
         time,
@@ -90,14 +91,43 @@ export default function AdminPage() {
         description,
         endDate,
         organizerEmail: user?.email || '',
-        createdAt: new Date()
-      });
+      };
+
+      if (editingId) {
+        await updateDoc(doc(db, 'workshops', editingId), workshopData);
+        alert("Workshop upraven!");
+      } else {
+        await addDoc(collection(db, 'workshops'), {
+          ...workshopData,
+          createdAt: new Date()
+        });
+        alert("Workshop přidán!");
+      }
+      
       // Reset form
+      setEditingId(null);
       setTitle(''); setDate(''); setTime(''); setLocation(''); setSpots(''); setType(''); setDescription(''); setEndDate('');
-      alert("Workshop přidán!");
     } catch (error) {
-      handleFirestoreError(error, OperationType.CREATE, 'workshops');
+      handleFirestoreError(error, editingId ? OperationType.UPDATE : OperationType.CREATE, 'workshops');
     }
+  };
+
+  const handleEditWorkshop = (workshop: any) => {
+    setEditingId(workshop.id);
+    setTitle(workshop.title || '');
+    setDate(workshop.date || '');
+    setTime(workshop.time || '');
+    setLocation(workshop.location || '');
+    setSpots(workshop.spots || '');
+    setType(workshop.type || '');
+    setDescription(workshop.description || '');
+    setEndDate(workshop.endDate || '');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const cancelEdit = () => {
+    setEditingId(null);
+    setTitle(''); setDate(''); setTime(''); setLocation(''); setSpots(''); setType(''); setDescription(''); setEndDate('');
   };
 
   const handleSaveTemplate = async () => {
@@ -260,7 +290,7 @@ export default function AdminPage() {
         <div className="grid md:grid-cols-2 gap-12">
           {/* Add Workshop Form */}
           <div className="bg-bg-alt p-6 rounded-2xl border border-white/10">
-            <h2 className="text-xl font-semibold mb-6">Přidat nový workshop</h2>
+            <h2 className="text-xl font-semibold mb-6">{editingId ? 'Upravit workshop' : 'Přidat nový workshop'}</h2>
             
             {/* Templates Selector */}
             {templates.length > 0 && (
@@ -281,7 +311,7 @@ export default function AdminPage() {
               </div>
             )}
 
-            <form onSubmit={handleAddWorkshop} className="space-y-4">
+            <form onSubmit={handleSubmitWorkshop} className="space-y-4">
               <div>
                 <label className="block text-sm text-white/70 mb-1">Název</label>
                 <input required value={title} onChange={e => setTitle(e.target.value)} className="w-full bg-bg-main border border-white/10 rounded-lg px-4 py-2 text-white" placeholder="např. Základy PlayFightu" />
@@ -318,9 +348,16 @@ export default function AdminPage() {
                 <label className="block text-sm text-white/70 mb-1">Popis</label>
                 <textarea required value={description} onChange={e => setDescription(e.target.value)} rows={4} className="w-full bg-bg-main border border-white/10 rounded-lg px-4 py-2 text-white resize-none" placeholder="Detailní popis workshopu..."></textarea>
               </div>
-              <button type="submit" className="w-full bg-brand-500 text-bg-main py-3 rounded-xl font-semibold hover:bg-brand-400 transition-colors mt-4">
-                Přidat Workshop
-              </button>
+              <div className="flex gap-4 mt-4">
+                <button type="submit" className="flex-1 bg-brand-500 text-bg-main py-3 rounded-xl font-semibold hover:bg-brand-400 transition-colors">
+                  {editingId ? 'Uložit změny' : 'Přidat Workshop'}
+                </button>
+                {editingId && (
+                  <button type="button" onClick={cancelEdit} className="bg-white/10 text-white px-6 py-3 rounded-xl font-semibold hover:bg-white/20 transition-colors">
+                    Zrušit
+                  </button>
+                )}
+              </div>
             </form>
 
             <div className="mt-8 pt-6 border-t border-white/10">
@@ -367,6 +404,12 @@ export default function AdminPage() {
                     </div>
                     <div className="flex gap-2">
                       <button 
+                        onClick={() => handleEditWorkshop(workshop)}
+                        className="text-brand-500 hover:text-brand-400 text-sm px-3 py-1 bg-brand-500/10 rounded-lg transition-colors"
+                      >
+                        Upravit
+                      </button>
+                      <button 
                         onClick={() => handleDeleteWorkshop(workshop.id)}
                         className="text-red-400 hover:text-red-300 text-sm px-3 py-1 bg-red-400/10 rounded-lg transition-colors"
                       >
@@ -393,6 +436,12 @@ export default function AdminPage() {
                       <p className="text-sm text-white/70">{workshop.date} | {workshop.location}</p>
                     </div>
                     <div className="flex gap-2">
+                      <button 
+                        onClick={() => handleEditWorkshop(workshop)}
+                        className="text-brand-500 hover:text-brand-400 text-sm px-3 py-1 bg-brand-500/10 rounded-lg transition-colors"
+                      >
+                        Upravit
+                      </button>
                       <button 
                         onClick={() => handleDeleteWorkshop(workshop.id)}
                         className="text-red-400 hover:text-red-300 text-sm px-3 py-1 bg-red-400/10 rounded-lg transition-colors"
