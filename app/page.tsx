@@ -575,7 +575,7 @@ const Gallery = () => {
                 src={img.src}
                 alt={img.alt}
                 referrerPolicy="no-referrer"
-                className="w-full h-full object-cover grayscale opacity-80 group-hover:grayscale-0 transition-all duration-500 group-hover:scale-110"
+                className="w-full h-full object-cover transition-all duration-500 group-hover:scale-110"
               />
               <div className="absolute inset-0 bg-brand-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
             </motion.div>
