@@ -21,6 +21,12 @@ import {
   PlayCircle
 } from 'lucide-react';
 
+const isWorkshopFull = (spots?: string) => {
+  if (!spots) return false;
+  const s = spots.trim().toLowerCase();
+  return s === "0" || s === "plno" || s === "plně obsazeno";
+};
+
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   return (
@@ -385,7 +391,9 @@ const Workshops = () => {
               </div>
 
               <div className="flex items-center justify-between mt-auto pt-6 border-t border-white/10">
-                <span className="text-sm font-medium text-brand-500">{/^\d+$/.test(event.spots?.trim()) ? `Volná místa: ${event.spots}` : event.spots}</span>
+                <span className={`text-sm font-medium ${isWorkshopFull(event.spots) ? 'text-red-400' : 'text-brand-500'}`}>
+                  {isWorkshopFull(event.spots) ? 'Plně obsazeno' : (/^\d+$/.test(event.spots?.trim()) ? `Volná místa: ${event.spots}` : event.spots)}
+                </span>
                 <button 
                   onClick={() => setSelectedEvent(event)}
                   className="text-white font-medium hover:text-brand-500 transition-colors flex items-center gap-2"
@@ -447,8 +455,16 @@ const Workshops = () => {
                     </div>
                   </div>
 
-                  <button onClick={() => setIsRegistering(true)} className="w-full bg-brand-500 text-bg-main py-3 rounded-xl font-semibold hover:bg-brand-400 transition-colors">
-                    Přihlásit se na workshop
+                  <button 
+                    onClick={() => !isWorkshopFull(selectedEvent.spots) && setIsRegistering(true)} 
+                    disabled={isWorkshopFull(selectedEvent.spots)}
+                    className={`w-full py-3 rounded-xl font-semibold transition-colors ${
+                      isWorkshopFull(selectedEvent.spots) 
+                        ? 'bg-white/10 text-white/40 cursor-not-allowed' 
+                        : 'bg-brand-500 text-bg-main hover:bg-brand-400'
+                    }`}
+                  >
+                    {isWorkshopFull(selectedEvent.spots) ? 'Plně obsazeno' : 'Přihlásit se na workshop'}
                   </button>
                 </>
               ) : (
