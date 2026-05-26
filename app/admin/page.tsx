@@ -8,6 +8,7 @@ import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'firebas
 export default function AdminPage() {
   const [user, setUser] = useState<any>(null);
   const [workshops, setWorkshops] = useState<any[]>([]);
+  const [templates, setTemplates] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   
   // Login state
@@ -23,19 +24,31 @@ export default function AdminPage() {
   const [type, setType] = useState('');
   const [description, setDescription] = useState('');
   const [endDate, setEndDate] = useState('');
+  const [templateName, setTemplateName] = useState('');
 
   useEffect(() => {
     const unsubscribeAuth = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
       if (currentUser && (currentUser.email === 'vojta.zaku@gmail.com' || currentUser.email === 'admin@playfight.cz')) {
-        const q = query(collection(db, 'workshops'), orderBy('createdAt', 'desc'));
-        const unsubscribeDb = onSnapshot(q, (snapshot) => {
+        const qWorkshops = query(collection(db, 'workshops'), orderBy('createdAt', 'desc'));
+        const unsubscribeWorkshops = onSnapshot(qWorkshops, (snapshot) => {
           setWorkshops(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
           setLoading(false);
         }, (error) => {
           handleFirestoreError(error, OperationType.LIST, 'workshops');
         });
-        return () => unsubscribeDb();
+
+        const qTemplates = query(collection(db, 'workshop_templates'), orderBy('createdAt', 'desc'));
+        const unsubscribeTemplates = onSnapshot(qTemplates, (snapshot) => {
+          setTemplates(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+        }, (error) => {
+          console.error("Error fetching templates:", error);
+        });
+
+        return () => {
+          unsubscribeWorkshops();
+          unsubscribeTemplates();
+        };
       } else {
         setLoading(false);
       }
@@ -87,17 +100,51 @@ export default function AdminPage() {
     }
   };
 
-  const handleDuplicateWorkshop = (workshop: any) => {
-    setTitle(`${workshop.title}`);
+  const handleSaveTemplate = async () => {
+    if (!templateName || !title) {
+      alert("Vyplňte alespoň Název šablony a Název workshopu.");
+      return;
+    }
+    try {
+      await addDoc(collection(db, 'workshop_templates'), {
+        templateName,
+        title,
+        time,
+        location,
+        spots,
+        type,
+        description,
+        organizerEmail: user?.email || '',
+        createdAt: new Date()
+      });
+      setTemplateName('');
+      alert("Šablona uložena!");
+    } catch (error) {
+      console.error("Error saving template:", error);
+      alert("Chyba při ukládání šablony.");
+    }
+  };
+
+  const handleUseTemplate = (template: any) => {
+    setTitle(template.title || '');
+    setTime(template.time || '');
+    setLocation(template.location || '');
+    setSpots(template.spots || '');
+    setType(template.type || '');
+    setDescription(template.description || '');
     setDate('');
-    setTime(workshop.time);
-    setLocation(workshop.location);
-    setSpots(workshop.spots);
-    setType(workshop.type);
-    setDescription(workshop.description);
     setEndDate('');
-    
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleDeleteTemplate = async (id: string) => {
+    if (confirm("Opravdu chcete smazat tuto šablonu?")) {
+      try {
+        await deleteDoc(doc(db, 'workshop_templates', id));
+      } catch (error) {
+        console.error("Error deleting template:", error);
+      }
+    }
   };
 
   const handleDeleteWorkshop = async (id: string) => {
@@ -214,6 +261,26 @@ export default function AdminPage() {
           {/* Add Workshop Form */}
           <div className="bg-bg-alt p-6 rounded-2xl border border-white/10">
             <h2 className="text-xl font-semibold mb-6">Přidat nový workshop</h2>
+            
+            {/* Templates Selector */}
+            {templates.length > 0 && (
+              <div className="mb-6 bg-bg-main p-4 rounded-xl border border-white/5 space-y-3">
+                <h3 className="text-sm font-medium text-white/70">Použít předpřipravenou šablonu:</h3>
+                <div className="flex flex-wrap gap-2">
+                  {templates.map(t => (
+                    <div key={t.id} className="flex items-center gap-1 bg-white/5 pl-3 pr-1 py-1 rounded-lg border border-white/10">
+                      <button onClick={() => handleUseTemplate(t)} className="text-sm hover:text-brand-500 transition-colors">
+                        {t.templateName}
+                      </button>
+                      <button onClick={() => handleDeleteTemplate(t.id)} className="text-white/40 hover:text-red-400 p-1 transition-colors" title="Smazat šablonu">
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <form onSubmit={handleAddWorkshop} className="space-y-4">
               <div>
                 <label className="block text-sm text-white/70 mb-1">Název</label>
@@ -255,6 +322,25 @@ export default function AdminPage() {
                 Přidat Workshop
               </button>
             </form>
+
+            <div className="mt-8 pt-6 border-t border-white/10">
+              <h3 className="text-sm font-medium text-white/70 mb-3">Nebo uložit současný text jako novou šablonu:</h3>
+              <div className="flex gap-2">
+                <input 
+                  value={templateName} 
+                  onChange={e => setTemplateName(e.target.value)} 
+                  className="flex-1 bg-bg-main border border-white/10 rounded-lg px-4 py-2 text-white text-sm" 
+                  placeholder="Název šablony..." 
+                />
+                <button 
+                  onClick={handleSaveTemplate} 
+                  type="button" 
+                  className="bg-white/10 text-white px-4 py-2 rounded-lg text-sm hover:bg-white/20 transition-colors whitespace-nowrap"
+                >
+                  Uložit šablonu
+                </button>
+              </div>
+            </div>
           </div>
 
           {/* Existing Workshops */}
@@ -280,12 +366,6 @@ export default function AdminPage() {
                       <p className="text-sm text-white/70">{workshop.date} | {workshop.location}</p>
                     </div>
                     <div className="flex gap-2">
-                      <button 
-                        onClick={() => handleDuplicateWorkshop(workshop)}
-                        className="text-brand-500 hover:text-brand-400 text-sm px-3 py-1 bg-brand-500/10 rounded-lg transition-colors"
-                      >
-                        Duplikovat
-                      </button>
                       <button 
                         onClick={() => handleDeleteWorkshop(workshop.id)}
                         className="text-red-400 hover:text-red-300 text-sm px-3 py-1 bg-red-400/10 rounded-lg transition-colors"
@@ -313,12 +393,6 @@ export default function AdminPage() {
                       <p className="text-sm text-white/70">{workshop.date} | {workshop.location}</p>
                     </div>
                     <div className="flex gap-2">
-                      <button 
-                        onClick={() => handleDuplicateWorkshop(workshop)}
-                        className="text-brand-500 hover:text-brand-400 text-sm px-3 py-1 bg-brand-500/10 rounded-lg transition-colors"
-                      >
-                        Duplikovat
-                      </button>
                       <button 
                         onClick={() => handleDeleteWorkshop(workshop.id)}
                         className="text-red-400 hover:text-red-300 text-sm px-3 py-1 bg-red-400/10 rounded-lg transition-colors"

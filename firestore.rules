@@ -64,6 +64,21 @@ service cloud.firestore {
         request.resource.data.createdAt is timestamp;
     }
 
+    function isValidWorkshopTemplate() {
+      return hasOnlyAllowedFields(['templateName', 'title', 'time', 'location', 'spots', 'type', 'description', 'organizerEmail', 'createdAt']) &&
+        isValidString('templateName', 1, 100) &&
+        isValidString('title', 1, 100) &&
+        isValidString('time', 0, 50) &&
+        isValidString('location', 0, 100) &&
+        isValidString('spots', 0, 50) &&
+        isValidString('type', 0, 50) &&
+        isValidString('description', 0, 2000) &&
+        (
+          !("organizerEmail" in request.resource.data) || isValidString('organizerEmail', 0, 150)
+        ) &&
+        request.resource.data.createdAt is timestamp;
+    }
+
     match /workshops/{workshopId} {
       // Anyone can read workshops
       allow read: if true;
@@ -72,6 +87,13 @@ service cloud.firestore {
       allow create: if isAdmin() && isValidWorkshop();
       allow update: if (isAdmin() && isValidWorkshop() && request.resource.data.createdAt == resource.data.createdAt) ||
                        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['spots']) && isValidString('spots', 1, 50));
+      allow delete: if isAdmin();
+    }
+
+    match /workshop_templates/{templateId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && isValidWorkshopTemplate();
+      allow update: if isAdmin() && isValidWorkshopTemplate() && request.resource.data.createdAt == resource.data.createdAt;
       allow delete: if isAdmin();
     }
   }
