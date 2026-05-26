@@ -385,7 +385,7 @@ const Workshops = () => {
               </div>
 
               <div className="flex items-center justify-between mt-auto pt-6 border-t border-white/10">
-                <span className="text-sm font-medium text-brand-500">{event.spots}</span>
+                <span className="text-sm font-medium text-brand-500">{/^\d+$/.test(event.spots?.trim()) ? `Volná místa: ${event.spots}` : event.spots}</span>
                 <button 
                   onClick={() => setSelectedEvent(event)}
                   className="text-white font-medium hover:text-brand-500 transition-colors flex items-center gap-2"
