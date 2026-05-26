@@ -87,6 +87,19 @@ export default function AdminPage() {
     }
   };
 
+  const handleDuplicateWorkshop = (workshop: any) => {
+    setTitle(`${workshop.title}`);
+    setDate('');
+    setTime(workshop.time);
+    setLocation(workshop.location);
+    setSpots(workshop.spots);
+    setType(workshop.type);
+    setDescription(workshop.description);
+    setEndDate('');
+    
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleDeleteWorkshop = async (id: string) => {
     if (confirm("Opravdu chcete smazat tento workshop?")) {
       try {
@@ -261,17 +274,25 @@ export default function AdminPage() {
                 <p className="text-white/50">Žádné nadcházející workshopy.</p>
               ) : (
                 workshops.filter(w => !w.endDate || w.endDate >= new Date().toISOString().split('T')[0]).map(workshop => (
-                  <div key={workshop.id} className="bg-bg-alt p-4 rounded-xl border border-white/10 flex justify-between items-start">
+                  <div key={workshop.id} className="bg-bg-alt p-4 rounded-xl border border-white/10 flex justify-between items-start flex-col sm:flex-row gap-3 sm:gap-0">
                     <div>
                       <h3 className="font-medium text-brand-500">{workshop.title}</h3>
                       <p className="text-sm text-white/70">{workshop.date} | {workshop.location}</p>
                     </div>
-                    <button 
-                      onClick={() => handleDeleteWorkshop(workshop.id)}
-                      className="text-red-400 hover:text-red-300 text-sm px-3 py-1 bg-red-400/10 rounded-lg transition-colors"
-                    >
-                      Smazat
-                    </button>
+                    <div className="flex gap-2">
+                      <button 
+                        onClick={() => handleDuplicateWorkshop(workshop)}
+                        className="text-brand-500 hover:text-brand-400 text-sm px-3 py-1 bg-brand-500/10 rounded-lg transition-colors"
+                      >
+                        Duplikovat
+                      </button>
+                      <button 
+                        onClick={() => handleDeleteWorkshop(workshop.id)}
+                        className="text-red-400 hover:text-red-300 text-sm px-3 py-1 bg-red-400/10 rounded-lg transition-colors"
+                      >
+                        Smazat
+                      </button>
+                    </div>
                   </div>
                 ))
               )}
@@ -286,17 +307,25 @@ export default function AdminPage() {
                 <p className="text-white/50">Žádné proběhlé workshopy.</p>
               ) : (
                 workshops.filter(w => w.endDate && w.endDate < new Date().toISOString().split('T')[0]).map(workshop => (
-                  <div key={workshop.id} className="bg-bg-alt p-4 rounded-xl border border-white/10 opacity-70 flex justify-between items-start">
+                  <div key={workshop.id} className="bg-bg-alt p-4 rounded-xl border border-white/10 opacity-70 flex justify-between items-start flex-col sm:flex-row gap-3 sm:gap-0">
                     <div>
                       <h3 className="font-medium text-brand-500">{workshop.title}</h3>
                       <p className="text-sm text-white/70">{workshop.date} | {workshop.location}</p>
                     </div>
-                    <button 
-                      onClick={() => handleDeleteWorkshop(workshop.id)}
-                      className="text-red-400 hover:text-red-300 text-sm px-3 py-1 bg-red-400/10 rounded-lg transition-colors"
-                    >
-                      Smazat
-                    </button>
+                    <div className="flex gap-2">
+                      <button 
+                        onClick={() => handleDuplicateWorkshop(workshop)}
+                        className="text-brand-500 hover:text-brand-400 text-sm px-3 py-1 bg-brand-500/10 rounded-lg transition-colors"
+                      >
+                        Duplikovat
+                      </button>
+                      <button 
+                        onClick={() => handleDeleteWorkshop(workshop.id)}
+                        className="text-red-400 hover:text-red-300 text-sm px-3 py-1 bg-red-400/10 rounded-lg transition-colors"
+                      >
+                        Smazat
+                      </button>
+                    </div>
                   </div>
                 ))
               )}
