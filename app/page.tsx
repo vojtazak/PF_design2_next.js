@@ -291,7 +291,7 @@ const WhatIsPlayfight = () => {
   );
 };
 
-import { collection, onSnapshot, query, orderBy, getDocFromServer, doc } from 'firebase/firestore';
+import { collection, onSnapshot, query, orderBy, getDocFromServer, doc, updateDoc } from 'firebase/firestore';
 
 async function testConnection(db: any) {
   try {
@@ -454,8 +454,25 @@ const Workshops = () => {
                 <>
                   <h3 className="text-2xl font-semibold text-brand-500 mb-2">Přihláška</h3>
                   <p className="text-white/70 mb-6 text-sm">Vyplňte prosím údaje níže. Ozveme se vám s detaily k platbě.</p>
-                  <form onSubmit={(e) => {
+                  <form onSubmit={async (e) => {
                     e.preventDefault();
+                    if (selectedEvent) {
+                      try {
+                        const { db } = await import('../firebase');
+                        const updatedSpots = selectedEvent.spots.replace(/\d+/, (match: string) => {
+                          const nextVal = parseInt(match, 10) - 1;
+                          return nextVal > 0 ? nextVal.toString() : "0";
+                        });
+                        
+                        if (updatedSpots !== selectedEvent.spots) {
+                          await updateDoc(doc(db, 'workshops', selectedEvent.id), {
+                            spots: updatedSpots
+                          });
+                        }
+                      } catch (error) {
+                        console.error('Failed to update spots', error);
+                      }
+                    }
                     alert('Děkujeme za přihlášku! Brzy se vám ozveme.');
                     setIsRegistering(false);
                     setSelectedEvent(null);

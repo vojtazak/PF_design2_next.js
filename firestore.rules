@@ -16,6 +16,7 @@ service cloud.firestore {
     //   - type: string (required, max 50 chars)
     //   - description: string (required, max 2000 chars)
     //   - createdAt: timestamp (required)
+    //   - endDate: string (optional, max 50 chars)
     //
     // ===============================================================
 
@@ -46,7 +47,7 @@ service cloud.firestore {
     }
 
     function isValidWorkshop() {
-      return hasOnlyAllowedFields(['title', 'date', 'time', 'location', 'spots', 'type', 'description', 'createdAt']) &&
+      return hasOnlyAllowedFields(['title', 'date', 'time', 'location', 'spots', 'type', 'description', 'createdAt', 'endDate']) &&
         isValidString('title', 1, 100) &&
         isValidString('date', 1, 50) &&
         isValidString('time', 1, 50) &&
@@ -54,6 +55,9 @@ service cloud.firestore {
         isValidString('spots', 1, 50) &&
         isValidString('type', 1, 50) &&
         isValidString('description', 1, 2000) &&
+        (
+          !("endDate" in request.resource.data) || isValidString('endDate', 0, 50)
+        ) &&
         request.resource.data.createdAt is timestamp;
     }
 
@@ -63,7 +67,8 @@ service cloud.firestore {
       
       // Only admin can create, update, delete
       allow create: if isAdmin() && isValidWorkshop();
-      allow update: if isAdmin() && isValidWorkshop() && request.resource.data.createdAt == resource.data.createdAt;
+      allow update: if (isAdmin() && isValidWorkshop() && request.resource.data.createdAt == resource.data.createdAt) ||
+                       (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['spots']) && isValidString('spots', 1, 50));
       allow delete: if isAdmin();
     }
   }
