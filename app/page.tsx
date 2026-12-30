@@ -20,12 +20,7 @@ import {
   Mic,
   PlayCircle
 } from 'lucide-react';
-
-const isWorkshopFull = (spots?: string) => {
-  if (!spots) return false;
-  const s = spots.trim().toLowerCase();
-  return s === "0" || s === "plno" || s === "plně obsazeno";
-};
+import { isWorkshopFull } from '../lib/spots';
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -297,7 +292,7 @@ const WhatIsPlayfight = () => {
   );
 };
 
-import { collection, onSnapshot, query, orderBy, getDocFromServer, doc, updateDoc } from 'firebase/firestore';
+import { collection, onSnapshot, query, orderBy, getDocFromServer, doc } from 'firebase/firestore';
 
 async function testConnection(db: any) {
   try {
@@ -486,31 +481,22 @@ const Workshops = () => {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
+                          workshopId: selectedEvent.id,
                           email,
                           subject,
-                          message,
-                          workshopTitle: selectedEvent.title,
-                          workshopDate: selectedEvent.date,
-                          organizerEmail: selectedEvent.organizerEmail
+                          message
                         })
                       });
 
-                      if (!res.ok) {
-                        throw new Error('Failed to send email');
+                      if (res.status === 409) {
+                        alert('Omlouváme se, workshop je již plně obsazen.');
+                        setIsRegistering(false);
+                        setSelectedEvent(null);
+                        return;
                       }
 
-                      // Only update spots if email successfully sent? Or update regardless. Let's update regardless of email failure, or maybe only if success?
-                      // Wait, we'll try to update spots regardless of email success, but after sending.
-                      const { db } = await import('../firebase');
-                      const updatedSpots = selectedEvent.spots.replace(/\d+/, (match: string) => {
-                        const nextVal = parseInt(match, 10) - 1;
-                        return nextVal > 0 ? nextVal.toString() : "0";
-                      });
-                      
-                      if (updatedSpots !== selectedEvent.spots) {
-                        await updateDoc(doc(db, 'workshops', selectedEvent.id), {
-                          spots: updatedSpots
-                        });
+                      if (!res.ok) {
+                        throw new Error('Failed to send email');
                       }
 
                       alert('Děkujeme za přihlášku! Brzy se vám ozveme.');
@@ -529,11 +515,11 @@ const Workshops = () => {
                     </div>
                     <div className="mb-4 text-left">
                       <label className="block text-sm font-medium text-white/80 mb-2">Předmět</label>
-                      <input type="text" name="subject" defaultValue={`Přihláška: ${selectedEvent.title}`} required disabled={isSubmittingRegistration} className="w-full bg-bg-main border border-white/10 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-colors disabled:opacity-50" />
+                      <input type="text" name="subject" maxLength={200} defaultValue={`Přihláška: ${selectedEvent.title}`} required disabled={isSubmittingRegistration} className="w-full bg-bg-main border border-white/10 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-colors disabled:opacity-50" />
                     </div>
                     <div className="mb-6 text-left">
                       <label className="block text-sm font-medium text-white/80 mb-2">Zpráva</label>
-                      <textarea rows={5} name="message" defaultValue={`Dobrý den,\n\nmám zájem o účast na workshopu ${selectedEvent.title} v termínu ${selectedEvent.date}.\n\nS pozdravem,\n`} required disabled={isSubmittingRegistration} className="w-full bg-bg-main border border-white/10 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-colors resize-none disabled:opacity-50"></textarea>
+                      <textarea rows={5} name="message" maxLength={5000} defaultValue={`Dobrý den,\n\nmám zájem o účast na workshopu ${selectedEvent.title} v termínu ${selectedEvent.date}.\n\nS pozdravem,\n`} required disabled={isSubmittingRegistration} className="w-full bg-bg-main border border-white/10 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-colors resize-none disabled:opacity-50"></textarea>
                     </div>
                     <div className="flex gap-4">
                       <button type="button" disabled={isSubmittingRegistration} onClick={() => setIsRegistering(false)} className="w-1/3 bg-transparent border border-white/20 text-white py-3 rounded-xl font-semibold hover:bg-white/5 transition-colors disabled:opacity-50">
